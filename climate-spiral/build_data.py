@@ -209,8 +209,12 @@ def main() -> None:
 
     meta = dataset["meta"]
     size_kb = args.out.stat().st_size / 1024
+    # Shorten the path when it is inside the project; --out may point anywhere.
+    written = args.out.resolve()
+    if written.is_relative_to(PROJECT_ROOT):
+        written = written.relative_to(PROJECT_ROOT)
     print(
-        f"wrote {args.out.relative_to(PROJECT_ROOT)} "
+        f"wrote {written} "
         f"({size_kb:.0f} KB, {meta['dayCount']} days, "
         f"{meta['firstDate']} to {meta['lastDate']})"
     )
