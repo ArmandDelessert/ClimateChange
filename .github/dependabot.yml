@@ -1,0 +1,14 @@
+# Surveille les actions utilisées par les workflows : c'est la seule dépendance
+# externe du dépôt (Python n'utilise que la bibliothèque standard, le
+# JavaScript n'a aucun paquet).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # Une seule pull request pour toutes les mises à jour du mois.
+    groups:
+      github-actions:
+        patterns:
+          - "*"

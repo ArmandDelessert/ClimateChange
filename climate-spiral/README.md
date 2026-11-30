@@ -107,9 +107,15 @@ source, offset, arrondi) et signalent une modification silencieuse en amont.
 ### Actualisation automatique
 
 Le workflow [`update-era5-data.yml`](../.github/workflows/update-era5-data.yml) relance ce script
-une fois par jour (09:00 UTC) et publie le résultat s'il diffère. Comme la page charge les données
-par `fetch` à l'exécution, publier un nouveau `era5-daily-anomaly.json` sur la branche servie par
-GitHub Pages suffit — aucune reconstruction du site n'est nécessaire.
+une fois par jour (planifié à 09:00 UTC, mais GitHub peut le démarrer plusieurs heures plus tard)
+et publie le résultat s'il diffère. Comme la page charge les données par `fetch` à l'exécution,
+publier un nouveau `era5-daily-anomaly.json` sur la branche servie par GitHub Pages suffit — aucune
+reconstruction du site n'est nécessaire.
+
+En cas de panne passagère de la source (délai dépassé, erreur serveur), le téléchargement est tenté
+trois fois, avec des pauses de 30 puis 90 secondes. Les versions des actions GitHub sont suivies par
+Dependabot ([`dependabot.yml`](../.github/dependabot.yml)), qui propose les mises à jour une fois par
+mois sous forme de pull request.
 
 Le même workflow relève l'en-tête `Last-Modified` du CSV source à chaque exécution et l'ajoute à
 `data/source-last-modified-log.csv`, avec la date et le statut (`PRELIMINARY`/`FINAL`) du dernier

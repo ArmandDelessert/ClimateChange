@@ -20,8 +20,11 @@ import argparse
 import calendar
 import csv
 import datetime as dt
+import http.client
 import json
 import sys
+import time
+import urllib.error
 import urllib.request
 from collections import OrderedDict
 from pathlib import Path
@@ -39,14 +42,35 @@ PREINDUSTRIAL_OFFSET_C = 0.88
 # Some hosts reject the default urllib agent.
 USER_AGENT = "Mozilla/5.0 (compatible; climate-spiral-build/1.0)"
 
+# Pauses between download attempts, in seconds: one entry per retry.
+RETRY_DELAYS_S = (30, 90)
+
 PROJECT_ROOT = Path(__file__).resolve().parent
 OUTPUT_PATH = PROJECT_ROOT / "data" / "era5-daily-anomaly.json"
 
 
 def fetch_csv(url: str) -> str:
+    """Download the CSV, retrying transient network and server failures."""
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=120) as response:
-        return response.read().decode("utf-8")
+    delays = iter(RETRY_DELAYS_S)
+    while True:
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                return response.read().decode("utf-8")
+        # OSError covers timeouts, resets and URLError; HTTPException covers
+        # truncated or malformed responses.
+        except (OSError, http.client.HTTPException) as error:
+            # A client error (404, 403...) will not fix itself by waiting.
+            permanent = (
+                isinstance(error, urllib.error.HTTPError)
+                and error.code < 500
+                and error.code != 429
+            )
+            delay = None if permanent else next(delays, None)
+            if delay is None:
+                raise
+            print(f"download failed ({error!r}), retrying in {delay} s", flush=True)
+            time.sleep(delay)
 
 
 def parse_rows(text: str) -> list[dict[str, str]]:
