@@ -65,7 +65,7 @@ et suit les redimensionnements via un `ResizeObserver`.
 | `play()` / `pause()` / `toggle()` | Lecture automatique. Relance depuis 1940 si le curseur est à la fin. |
 | `seekToIndex(i)` | Positionne sur le i-ème jour (0 = 1940-01-01). |
 | `seekToYear(1998)` | Positionne au 1er janvier de l'année. |
-| `stepYear(±1)` | Avance ou recule d'une année pleine (revient toujours au 1er janvier). |
+| `stepYear(±1)` | Avance d'une année pleine (1er janvier suivant) ; recule d'abord au 1er janvier de l'année courante si le curseur est en cours d'année, puis au 1er janvier précédent. |
 | `stepMonth(±1)` | Avance ou recule d'un mois civil, en gardant le quantième (écrêté si le mois cible est plus court, ex. 31 janv. → 28/29 févr.). |
 | `stepDay(±1)` | Avance ou recule d'un seul jour. |
 | `setOpenness(v, animate)` | `0` à plat, `1` entonnoir. Transition adoucie de 900 ms par défaut. |

@@ -347,8 +347,14 @@ export class ClimateSpiral {
    */
   stepYear(delta) {
     const current = this.#yearIdx[this.index];
-    const k = clamp(current + delta, 0, this.#yearCount - 1);
     this.pause();
+    // Stepping back from the middle of a year first returns to that year's
+    // 1 January; only a second step moves on to the previous year.
+    if (delta < 0 && this.index > this.#yearStart[current]) {
+      this.seekToIndex(this.#yearStart[current]);
+      return;
+    }
+    const k = clamp(current + delta, 0, this.#yearCount - 1);
     // Already in the outermost year: run to that end rather than jumping back
     // to its 1 January, which would move the cursor the wrong way.
     if (k === current) {
